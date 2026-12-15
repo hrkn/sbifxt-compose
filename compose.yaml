@@ -1,0 +1,18 @@
+services:
+  sbifxt:
+    image: ghcr.io/hrkn/sbifxtpy:${SBIFXTPY_TAG:-latest}
+    volumes:
+      - ./:/opt/sbifxt:rw
+    secrets:
+      - git_ssh_key
+      - gspread-credential
+    environment:
+      - SBIFXT_HOME=/opt/sbifxt
+      - SBIFXT_AUTH_FILE=/opt/sbifxt/.env
+    restart: unless-stopped
+
+secrets:
+  git_ssh_key:
+    file: ./secrets/id_ed25519
+  gspread-credential:
+    file: ./secrets/gspread-credential.json
