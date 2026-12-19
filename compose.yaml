@@ -3,13 +3,29 @@ services:
     image: ghcr.io/hrkn/sbifxtpy:${SBIFXTPY_TAG:-latest}
     volumes:
       - ./:/opt/sbifxt:rw
+      - passkey_data:/data:ro
     secrets:
       - git_ssh_key
       - gspread-credential
     environment:
       - SBIFXT_HOME=/opt/sbifxt
-      - SBIFXT_AUTH_FILE=/opt/sbifxt/.env
+      - SBIFXT_PASSKEY_FILE=/data/sbifxt-passkey.json
+      - SBIFXT_REPORT_GIT_REPO_URL=git@github.com:hrkn/sbifxtpy-report.git
+      - SBIFXT_DAILYREPORT_SPREADSHEET_ID=18CQN1fi06k3wuJPyWyWKgQIbncijLYvwUNoOUtRx_aA
+      - SBIFXT_DAILYREPORT_SHEET_NAME=daily_report
+      - SBIFXT_MONTHLYREPORT_SHEET_NAME=monthly_report
+      - GSHEETS_CREDENTIAL_FILE=/run/secrets/gspread-credential
     restart: unless-stopped
+
+  passkey-ui:
+    image: ghcr.io/hrkn/streamlit-sbifxt-register-passkey:${PASSKEY_UI_TAG:-latest}
+    volumes:
+      - passkey_data:/data:rw
+    ports:
+      - 80:8501
+
+volumes:
+  passkey_data:
 
 secrets:
   git_ssh_key:
